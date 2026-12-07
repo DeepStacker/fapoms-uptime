@@ -1,0 +1,19 @@
+name: uptime
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: FAPOMS answers ready from outside
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS -m 20 https://homeserver.tailc73ec8.ts.net/api/v1/health/ready; then echo; echo "ready"; exit 0; fi
+            echo "try $i failed"; sleep 30
+          done
+          echo "::error::FAPOMS did not answer ready from outside after three tries (90 seconds)."
+          exit 1
